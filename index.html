@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STEREON — Radio Social Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070F;--bg2:#0C0C1A;--card:#0E0E1E;
+  --brd:rgba(100,90,200,0.18);--bhi:#262650;
+  --rock:#9B5CF6;--rglow:rgba(155,92,246,0.30);--rdim:rgba(155,92,246,0.09);
+  --yass:#FFD600;--yglow:rgba(255,214,0,0.22);
+  --cyan:#00E5FF;--green:#00FF9D;--red:#FF3D5A;
+  --txt:#D4DCF0;--tdim:#484870;--tmid:#8888AA;
+  --FT:'Black Ops One',cursive;
+  --FU:'Rajdhani',sans-serif;
+  --FM:'Share Tech Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--txt);font-family:var(--FU);
+  display:flex;justify-content:center;
+  background-image:
+    radial-gradient(ellipse 70% 35% at 50% 0%,rgba(155,92,246,.07) 0%,transparent 70%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0,rgba(0,0,0,.12) 1px,transparent 1px,transparent 3px);}
+
+/* ─ FRAME ─ */
+.frame{width:100%;max-width:420px;height:100vh;display:flex;flex-direction:column;
+  border-left:1px solid var(--brd);border-right:1px solid var(--brd);overflow:hidden;}
+
+/* ══════════════════════════════════
+   STATUS BAR — ciudad IP
+══════════════════════════════════ */
+.sbar{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;
+  padding:7px 14px 5px;font-family:var(--FM);font-size:10px;color:var(--tdim);
+  border-bottom:1px solid var(--brd);background:rgba(7,7,15,.92);}
+.sdot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 5px var(--green);animation:pd 2s infinite;vertical-align:middle;margin-right:3px;}
+@keyframes pd{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ══════════════════════════════════
+   HEADER — una sola barra compacta
+   STEREON | slogan | hora
+══════════════════════════════════ */
+.hdr{flex-shrink:0;padding:8px 14px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--brd);
+  background:rgba(7,7,15,.97);}
+.hdr-left{display:flex;align-items:center;gap:10px;}
+.logo{font-family:var(--FT);font-size:24px;letter-spacing:3px;line-height:1;flex-shrink:0;}
+.logo .s{color:var(--rock);text-shadow:0 0 16px var(--rglow);}
+.logo .o{color:var(--yass);text-shadow:0 0 16px var(--yglow);}
+.logo-sub{font-family:var(--FM);font-size:7px;letter-spacing:2.5px;color:var(--txt);
+  text-transform:uppercase;line-height:1.65;}
+.hdr-clock{font-family:var(--FT);font-size:22px;color:var(--yass);
+  text-shadow:0 0 12px var(--yglow);letter-spacing:2px;white-space:nowrap;flex-shrink:0;}
+
+/* ══════════════════════════════════
+   BANNER + LOGO CIRCULAR MONTADO
+══════════════════════════════════ */
+.banner-wrap{flex-shrink:0;position:relative;height:96px;}
+.banner-img{width:100%;height:100%;object-fit:cover;object-position:center;
+  display:block;transition:opacity .4s ease;}
+.banner-ov{position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(7,7,15,0) 0%,rgba(7,7,15,.55) 100%);}
+/* Logo circular — anclado dentro del banner, esquina inferior-izquierda */
+.banner-avatar{
+  position:absolute;
+  bottom:8px; left:14px;
+  width:58px;height:58px;
+  border-radius:50%;
+  border:2.5px solid var(--rock);
+  box-shadow:0 0 14px var(--rglow), 0 2px 8px rgba(0,0,0,.7);
+  overflow:hidden;
+  background:#0d1a2e;
+  z-index:10;
+  transition:border-color .3s;
+}
+.banner-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+
+/* ══════════════════════════════════
+   TABS
+══════════════════════════════════ */
+.tabs{flex-shrink:0;display:flex;background:var(--bg2);border-bottom:1px solid var(--brd);}
+.tab-btn{flex:1;padding:9px 4px;background:none;border:none;
+  border-bottom:3px solid transparent;
+  font-family:var(--FM);font-size:9px;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--tdim);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.tab-btn.active{color:var(--rock);border-bottom-color:var(--rock);background:var(--rdim);}
+.tab-btn:hover:not(.active){color:var(--tmid);}
+
+/* ══════════════════════════════════
+   PANELS
+══════════════════════════════════ */
+.panels{flex:1;overflow:hidden;position:relative;min-height:0;}
+.panel{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.panel.active{display:flex;}
+.pscroll{flex:1;overflow-y:auto;min-height:0;}
+.pscroll::-webkit-scrollbar{width:2px;}
+.pscroll::-webkit-scrollbar-thumb{background:var(--bhi);}
+
+/* ══════════════════════════════════
+   PLAYER CARD
+══════════════════════════════════ */
+.nplay{margin:10px 12px;background:var(--card);border:1px solid var(--bhi);
+  border-radius:14px;overflow:hidden;position:relative;}
+
+/* Fila de controles EN VIVO + prev/play/next + volumen */
+.ctrl-row{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 12px;
+  background:rgba(14,14,30,.95);
+  border-bottom:1px solid var(--bhi);
+}
+.live-b{display:inline-flex;align-items:center;gap:4px;background:rgba(255,61,90,.15);
+  border:1px solid rgba(255,61,90,.4);color:var(--red);font-family:var(--FM);font-size:8px;
+  letter-spacing:1.5px;padding:2px 7px;border-radius:14px;white-space:nowrap;flex-shrink:0;}
+.ctrl-mid{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.cbtn{background:none;border:none;color:var(--tmid);cursor:pointer;font-size:14px;padding:2px 3px;transition:color .2s;}
+.cbtn:hover{color:var(--txt);}
+.pbtn{width:36px;height:36px;border-radius:50%;background:var(--rock);border:none;
+  color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 12px var(--rglow);transition:all .2s;flex-shrink:0;}
+.pbtn:hover{box-shadow:0 0 20px var(--rglow);transform:scale(1.05);}
+.pbtn.paused-state{background:var(--rdim);color:var(--rock);border:2px solid var(--rock);}
+/* Volumen */
+.vol-wrap{flex:1;display:flex;align-items:center;gap:5px;min-width:0;}
+.vol-ic{font-size:11px;color:var(--tmid);flex-shrink:0;}
+.vol-sl{flex:1;-webkit-appearance:none;height:3px;border-radius:2px;
+  background:linear-gradient(to right,var(--rock) 80%,var(--bhi) 80%);outline:none;cursor:pointer;min-width:0;}
+.vol-sl::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;
+  background:var(--rock);box-shadow:0 0 5px var(--rglow);cursor:pointer;}
+
+/* IMAGEN CUADRADA — protagonista */
+.st-img{width:100%;aspect-ratio:1/1;overflow:hidden;position:relative;}
+.st-img img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s;}
+/* overlay con nombre + track abajo */
+.st-img-ov{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(to top,rgba(7,7,15,.9) 0%,rgba(7,7,15,.4) 50%,transparent 100%);
+  padding:14px 12px 10px;
+}
+.st-nm{font-family:var(--FT);font-size:16px;color:#fff;letter-spacing:1px;
+  text-shadow:0 1px 6px rgba(0,0,0,.8);}
+.st-fr{font-family:var(--FM);font-size:9px;color:var(--cyan);letter-spacing:3px;
+  text-transform:uppercase;margin-top:2px;}
+.st-tr{font-family:var(--FM);font-size:9px;color:rgba(212,220,240,.7);
+  letter-spacing:.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* Visualizer strip */
+.viz-strip{display:flex;justify-content:center;align-items:flex-end;gap:2px;
+  height:22px;padding:0 12px 5px;background:rgba(14,14,30,.7);}
+.vb{width:3px;background:var(--rock);box-shadow:0 0 4px var(--rglow);border-radius:1px 1px 0 0;
+  animation:vba .6s ease-in-out infinite alternate;}
+.vb:nth-child(3){background:#8050e8;}
+.vb:nth-child(4){background:var(--cyan);box-shadow:0 0 4px rgba(0,229,255,.4);}
+.vb:nth-child(6){background:#8050e8;}
+.vb:nth-child(8){background:var(--cyan);}
+.vb:nth-child(10){background:#8050e8;}
+.vb:nth-child(12){background:var(--cyan);}
+.vb:nth-child(1){animation-delay:.00s}.vb:nth-child(2){animation-delay:.10s}
+.vb:nth-child(3){animation-delay:.20s}.vb:nth-child(4){animation-delay:.05s}
+.vb:nth-child(5){animation-delay:.30s}.vb:nth-child(6){animation-delay:.15s}
+.vb:nth-child(7){animation-delay:.25s}.vb:nth-child(8){animation-delay:.08s}
+.vb:nth-child(9){animation-delay:.35s}.vb:nth-child(10){animation-delay:.12s}
+.vb:nth-child(11){animation-delay:.22s}.vb:nth-child(12){animation-delay:.18s}
+.vb:nth-child(13){animation-delay:.28s}
+@keyframes vba{0%{height:3px;opacity:.5}100%{height:18px;opacity:1}}
+.vb.paused{animation-play-state:paused!important;height:2px!important;}
+
+/* ─ DIRECTORIO ─ */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 5px;}
+.sec-ttl{font-family:var(--FT);font-size:11px;letter-spacing:2px;color:var(--txt);text-transform:uppercase;}
+.see-all{background:none;border:none;font-family:var(--FM);font-size:9px;color:var(--rock);cursor:pointer;}
+.sw{padding:5px 12px 8px;position:relative;}
+.sw-ic{position:absolute;left:22px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--tdim);pointer-events:none;}
+.si{width:100%;background:var(--card);border:1px solid var(--bhi);border-radius:10px;
+  padding:8px 12px 8px 32px;font-family:var(--FU);font-size:13px;color:var(--txt);outline:none;transition:border-color .2s;}
+.si:focus{border-color:var(--rock);}
+.si::placeholder{color:var(--tdim);}
+.sc{margin:4px 12px;background:var(--card);border:1px solid var(--bhi);border-radius:11px;
+  padding:11px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:all .2s;}
+.sc:hover,.sc.ast{border-color:var(--rock);background:var(--rdim);box-shadow:0 0 8px rgba(155,92,246,.15);}
+.slo{width:44px;height:44px;border-radius:9px;overflow:hidden;flex-shrink:0;}
+.slo img{width:100%;height:100%;object-fit:cover;}
+.slo.ph{display:flex;align-items:center;justify-content:center;font-family:var(--FT);font-size:7px;text-align:center;line-height:1.3;}
+.slo.ph.y{background:linear-gradient(135deg,#1a1200,#0d0900);border:1px solid var(--yass);color:var(--yass);}
+.slo.ph.g{background:linear-gradient(135deg,#001a0d,#000d07);border:1px solid var(--green);color:var(--green);}
+.smeta{flex:1;min-width:0;}
+.sttl{font-family:var(--FU);font-weight:700;font-size:13px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sgen{font-family:var(--FM);font-size:9px;color:var(--tdim);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.sr{text-align:right;flex-shrink:0;}
+.odot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green);margin-bottom:3px;}
+.ltag{font-family:var(--FM);font-size:8px;color:var(--tdim);letter-spacing:1px;display:block;}
+.gsec{height:8px;}
+
+/* ─ CHAT ─ */
+#panel-chat{display:none;flex-direction:column;overflow:hidden;}
+#panel-chat.active{display:flex;}
+.chat-hdr{flex-shrink:0;padding:9px 13px;border-bottom:1px solid var(--brd);
+  display:flex;align-items:center;gap:9px;background:var(--bg2);}
+.chat-stn{font-family:var(--FT);font-size:12px;color:var(--txt);letter-spacing:1px;}
+.chat-on{font-family:var(--FM);font-size:9px;color:var(--green);letter-spacing:1px;margin-top:1px;}
+.chatmsgs{flex:1;overflow-y:auto;padding:9px 12px;display:flex;flex-direction:column;gap:7px;min-height:0;}
+.chatmsgs::-webkit-scrollbar{width:2px;}
+.chatmsgs::-webkit-scrollbar-thumb{background:var(--bhi);}
+.cmsg{display:flex;gap:7px;animation:mi .3s ease;}
+@keyframes mi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.mav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--FT);font-size:9px;flex-shrink:0;}
+.mav.l{background:rgba(155,92,246,.2);border:1.5px solid var(--rock);color:var(--rock);}
+.mbody{flex:1;}
+.mhdr{display:flex;align-items:center;gap:5px;margin-bottom:2px;}
+.mname{font-family:var(--FU);font-weight:700;font-size:11px;}
+.mbadge{font-family:var(--FM);font-size:7px;letter-spacing:1px;padding:1px 5px;border-radius:7px;
+  text-transform:uppercase;background:rgba(155,92,246,.2);border:1px solid var(--rock);color:var(--rock);}
+.mtime{font-family:var(--FM);font-size:8px;color:var(--tdim);}
+.mtext{font-size:12px;color:var(--txt);line-height:1.5;background:var(--card);
+  border:1px solid var(--brd);border-radius:0 8px 8px 8px;padding:6px 9px;display:inline-block;max-width:100%;}
+.mtext.my{background:var(--rdim);border-color:rgba(155,92,246,.3);border-radius:8px 8px 0 8px;}
+.welcome-msg{background:rgba(155,92,246,.08);border:1px solid rgba(155,92,246,.2);border-radius:8px;
+  padding:8px 11px;text-align:center;font-family:var(--FM);font-size:9px;color:var(--tmid);letter-spacing:.5px;}
+.chat-iw{flex-shrink:0;padding:9px 12px;background:rgba(7,7,15,.98);
+  border-top:1px solid var(--brd);display:flex;gap:7px;align-items:center;}
+.chat-i{flex:1;background:var(--card);border:1px solid var(--bhi);border-radius:20px;
+  padding:8px 13px;font-family:var(--FU);font-size:13px;color:var(--txt);outline:none;transition:border-color .2s;}
+.chat-i:focus{border-color:var(--rock);}
+.chat-i::placeholder{color:var(--tdim);}
+.send-b{width:36px;height:36px;border-radius:50%;background:var(--rock);border:none;color:#fff;
+  font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 9px var(--rglow);transition:all .15s;flex-shrink:0;}
+.send-b:hover{transform:scale(1.06);}
+
+/* ─ QUIÉNES SOMOS & MULTIMEDIA ─ */
+.qs-panel,.mm-panel{flex:1;overflow-y:auto;padding-bottom:6px;}
+.qs-panel::-webkit-scrollbar,.mm-panel::-webkit-scrollbar{width:2px;}
+.qs-panel::-webkit-scrollbar-thumb,.mm-panel::-webkit-scrollbar-thumb{background:var(--bhi);}
+.info-card{margin:9px 12px;background:var(--card);border:1px solid var(--bhi);border-radius:12px;padding:14px;}
+.dir-block{background:rgba(155,92,246,.07);border:1px solid rgba(155,92,246,.2);border-radius:8px;padding:11px;margin:9px 0;}
+.mm-empty{margin:16px 12px;background:var(--card);border:1px dashed var(--bhi);border-radius:12px;
+  padding:28px 14px;text-align:center;}
+.mm-empty-icon{font-size:32px;margin-bottom:9px;}
+.mm-empty-ttl{font-family:var(--FT);font-size:13px;color:var(--tmid);letter-spacing:1px;margin-bottom:5px;}
+.mm-empty-sub{font-family:var(--FM);font-size:9px;color:var(--tdim);letter-spacing:1px;line-height:1.65;}
+
+/* ─ BOTTOM NAV ─ */
+.bnav{flex-shrink:0;height:60px;background:rgba(12,12,26,.97);
+  border-top:1px solid var(--bhi);display:flex;backdrop-filter:blur(12px);}
+.nb{flex:1;background:none;border:none;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;cursor:pointer;
+  color:var(--tdim);transition:color .2s;border-top:3px solid transparent;
+  font-family:var(--FM);font-size:7px;letter-spacing:.8px;text-transform:uppercase;}
+.nb.active{color:var(--rock);border-top-color:var(--rock);background:rgba(155,92,246,.05);}
+.nb:hover:not(.active){color:var(--tmid);}
+.nic{font-size:17px;line-height:1;}
+</style>
+</head>
+<body>
+
+<audio id="aud" preload="none">
+  <source id="aud-src" src="https://stream.zeno.fm/lnegwl9ilbuuv" type="audio/mpeg">
+</audio>
+
+<div class="frame">
+
+  <!-- STATUS BAR -->
+  <div class="sbar">
+    <span><span class="sdot"></span><span id="cityEl">📻 STEREON</span></span>
+    <span>🔋</span>
+  </div>
+
+  <!-- HEADER — una barra: logo + slogan + hora -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="logo"><span class="s">STERE</span><span class="o">ON</span></div>
+      <div class="logo-sub">TU MEJOR OPCIÓN DE<br>RADIO POR INTERNET</div>
+    </div>
+    <div class="hdr-clock" id="clockEl">--:--</div>
+  </div>
+
+  <!-- BANNER + AVATAR MONTADO -->
+  <div class="banner-wrap">
+    <img class="banner-img" id="mainBanner"
+      src="https://zeno.fm/_ipx/_/https://images.zeno.fm/AB-1K-zX0jtzFqrYOMUP9siSrwGdv75DFWPxohANE0s/rs:fill:2048:512/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYjhiMjA0MWMtYTI0Yi00ODVjLWJiOTQtNGE0Y2YzZDAyZTQwL21pY3Jvc2l0ZS9iYWNrZ3JvdW5kX2ltYWdlLz91PTE2ODE1OTUwMjcwMDA.webp"
+      alt="banner" onerror="this.style.opacity=0">
+    <div class="banner-ov"></div>
+    <!-- Logo circular MONTADO sobre el banner -->
+    <div class="banner-avatar" id="bannerAvatar">
+      <img id="avatarImg"
+        src="https://zeno.fm/_ipx/_/https://images.zeno.fm/26GjCSs1G2NMKEx8vaHvrXMEY99HBgRtA7J_kL6HynI/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYjhiMjA0MWMtYTI0Yi00ODVjLWJiOTQtNGE0Y2YzZDAyZTQwL2ltYWdlLz91PTE2ODE1OTUwMjcwMDA.webp"
+        alt="logo">
+    </div>
+  </div>
+
+  <!-- TABS — con padding-top para dejar espacio al avatar -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="goTab('radio',this)">📻 Radio</button>
+    <button class="tab-btn" onclick="goTab('chat',this)">💬 Chat</button>
+    <button class="tab-btn" onclick="goTab('qs',this)">🌴 Nosotros</button>
+    <button class="tab-btn" onclick="goTab('mm',this)">🎬 Media</button>
+  </div>
+
+  <!-- PANELS -->
+  <div class="panels">
+
+    <!-- ── RADIO ── -->
+    <div id="panel-radio" class="panel active" style="flex-direction:column;">
+      <div class="pscroll">
+
+        <!-- PLAYER CARD -->
+        <div class="nplay">
+
+          <!-- FILA ÚNICA: EN VIVO + controles + volumen -->
+          <div class="ctrl-row">
+            <div class="live-b"><span class="sdot"></span> EN VIVO</div>
+            <div class="ctrl-mid">
+              <button class="cbtn">⏮</button>
+              <button class="pbtn paused-state" id="playBtn" onclick="togglePlay()">▶</button>
+              <button class="cbtn">⏭</button>
+            </div>
+            <div class="vol-wrap">
+              <span class="vol-ic">🔈</span>
+              <input type="range" class="vol-sl" id="volSl" min="0" max="100" value="80" step="1" oninput="setVol(this.value)">
+              <span class="vol-ic">🔊</span>
+            </div>
+          </div>
+
+          <!-- IMAGEN CUADRADA PROTAGONISTA -->
+          <div class="st-img">
+            <img id="plrImg"
+              src="https://zeno.fm/_ipx/_/https://images.zeno.fm/26GjCSs1G2NMKEx8vaHvrXMEY99HBgRtA7J_kL6HynI/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYjhiMjA0MWMtYTI0Yi00ODVjLWJiOTQtNGE0Y2YzZDAyZTQwL2ltYWdlLz91PTE2ODE1OTUwMjcwMDA.webp"
+              alt="logo radio">
+            <!-- Overlay con nombre abajo -->
+            <div class="st-img-ov">
+              <div class="st-nm" id="plrName">Gracitana 94.3 FM</div>
+              <div class="st-fr" id="plrFreq">94.3 MHz · MPEG/AAC</div>
+              <div class="st-tr" id="plrTrack">▶ Presiona Play para escuchar</div>
+            </div>
+          </div>
+
+          <!-- Visualizer strip -->
+          <div class="viz-strip" id="viz">
+            <div class="vb paused"></div><div class="vb paused"></div>
+            <div class="vb paused"></div><div class="vb paused"></div>
+            <div class="vb paused"></div><div class="vb paused"></div>
+            <div class="vb paused"></div><div class="vb paused"></div>
+            <div class="vb paused"></div><div class="vb paused"></div>
+            <div class="vb paused"></div><div class="vb paused"></div>
+            <div class="vb paused"></div>
+          </div>
+        </div><!-- /nplay -->
+
+        <!-- DIRECTORIO -->
+        <div class="sec-hdr">
+          <span class="sec-ttl">Directorio</span>
+          <button class="see-all">Ver todas →</button>
+        </div>
+        <div class="sw">
+          <span class="sw-ic">🔍</span>
+          <input type="text" class="si" placeholder="Buscar emisoras..." oninput="filterSt(this.value)">
+        </div>
+        <div id="stList">
+          <div class="sc ast" onclick="pickSt(this,'lnegwl9ilbuuv')">
+            <div class="slo"><img src="https://zeno.fm/_ipx/_/https://images.zeno.fm/26GjCSs1G2NMKEx8vaHvrXMEY99HBgRtA7J_kL6HynI/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYjhiMjA0MWMtYTI0Yi00ODVjLWJiOTQtNGE0Y2YzZDAyZTQwL2ltYWdlLz91PTE2ODE1OTUwMjcwMDA.webp" alt="G"></div>
+            <div class="smeta"><div class="sttl">Gracitana 94.3 FM</div><div class="sgen">Variedades · Tropical</div></div>
+            <div class="sr"><span class="odot"></span><span class="ltag" id="ltagG">-- oyentes</span></div>
+          </div>
+          <div class="sc" onclick="pickSt(this,'rayo3o01kxbuv')">
+            <div class="slo"><img src="https://zeno.fm/_ipx/_/https://images.zeno.fm/RzYuT60-dVdqKDIO3ZvNHLuWIJyQCtX-QKEzBbBgkOQ/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvOGUxYTlmNTUtOTc4Mi00NTZkLTlmN2ItNmQxMDJlYmI0NTcyL2ltYWdlLz91PTE3MTEwNTI1OTIwMDA.webp" alt="T"></div>
+            <div class="smeta"><div class="sttl">Tropical Stereo 101.7</div><div class="sgen">Salsa · Baladas · Tropical</div></div>
+            <div class="sr"><span class="odot"></span><span class="ltag" id="ltagT">-- oyentes</span></div>
+          </div>
+          <div class="sc" style="opacity:.5;cursor:default;">
+            <div class="slo ph y">TU<br>RADIO</div>
+            <div class="smeta"><div class="sttl">Disponible para tu Radio</div><div class="sgen">$1 USD / mes</div></div>
+            <div class="sr"><span class="odot" style="background:var(--tdim);box-shadow:none;"></span><span class="ltag" style="color:var(--tdim)">Offline</span></div>
+          </div>
+          <div class="sc" style="opacity:.5;cursor:default;">
+            <div class="slo ph g">TU<br>RADIO</div>
+            <div class="smeta"><div class="sttl">Disponible para tu Radio</div><div class="sgen">$1 USD / mes</div></div>
+            <div class="sr"><span class="odot" style="background:var(--tdim);box-shadow:none;"></span><span class="ltag" style="color:var(--tdim)">Offline</span></div>
+          </div>
+        </div>
+        <div class="gsec"></div>
+      </div>
+    </div>
+
+    <!-- ── CHAT ── -->
+    <div id="panel-chat" class="panel">
+      <div class="chat-hdr">
+        <div class="slo" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;">
+          <img id="chatLogo" src="https://zeno.fm/_ipx/_/https://images.zeno.fm/26GjCSs1G2NMKEx8vaHvrXMEY99HBgRtA7J_kL6HynI/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYjhiMjA0MWMtYTI0Yi00ODVjLWJiOTQtNGE0Y2YzZDAyZTQwL2ltYWdlLz91PTE2ODE1OTUwMjcwMDA.webp" alt="">
+        </div>
+        <div>
+          <div class="chat-stn" id="chatStn">Gracitana 94.3 FM</div>
+          <div class="chat-on">● <span id="chatOnline">--</span> en el chat ahora</div>
+        </div>
+      </div>
+      <div class="chatmsgs" id="chatMsgs"></div>
+      <div class="chat-iw">
+        <input type="text" class="chat-i" id="chatI" placeholder="Escribe tu mensaje..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="send-b" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- ── QUIÉNES SOMOS ── -->
+    <div id="panel-qs" class="panel" style="flex-direction:column;">
+      <div class="qs-panel" id="qsContent"></div>
+    </div>
+
+    <!-- ── MULTIMEDIA ── -->
+    <div id="panel-mm" class="panel" style="flex-direction:column;">
+      <div class="mm-panel" id="mmContent"></div>
+    </div>
+
+  </div><!-- /panels -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav">
+    <button class="nb active" id="nb-radio"  onclick="goNav('radio',this)"><span class="nic">📻</span><span>Radio</span></button>
+    <button class="nb"        id="nb-chat"   onclick="goNav('chat',this)"><span class="nic">💬</span><span>Chat</span></button>
+    <button class="nb"        id="nb-qs"     onclick="goNav('qs',this)"><span class="nic">🌴</span><span>Nosotros</span></button>
+    <button class="nb"        id="nb-mm"     onclick="goNav('mm',this)"><span class="nic">🎬</span><span>Media</span></button>
+    <button class="nb"        id="nb-perfil" onclick="goNav('perfil',this)"><span class="nic">👤</span><span>Perfil</span></button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  DATOS POR EMISORA
+// ══════════════════════════════════════
+var ST = {
+  lnegwl9ilbuuv: {
+    url:    'https://stream.zeno.fm/lnegwl9ilbuuv',
+    name:   'Gracitana 94.3 FM',
+    freq:   '94.3 MHz',
+    accent: 'var(--rock)', acBg:'rgba(155,92,246,.12)', acBdr:'rgba(155,92,246,.3)',
+    logo:   'https://zeno.fm/_ipx/_/https://images.zeno.fm/26GjCSs1G2NMKEx8vaHvrXMEY99HBgRtA7J_kL6HynI/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYjhiMjA0MWMtYTI0Yi00ODVjLWJiOTQtNGE0Y2YzZDAyZTQwL2ltYWdlLz91PTE2ODE1OTUwMjcwMDA.webp',
+    banner: 'https://zeno.fm/_ipx/_/https://images.zeno.fm/AB-1K-zX0jtzFqrYOMUP9siSrwGdv75DFWPxohANE0s/rs:fill:2048:512/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYjhiMjA0MWMtYTI0Yi00ODVjLWJiOTQtNGE0Y2YzZDAyZTQwL21pY3Jvc2l0ZS9iYWNrZ3JvdW5kX2ltYWdlLz91PTE2ODE1OTUwMjcwMDA.webp',
+    welcome:'🎧 ¡Bienvenido a la familia de Gracitana FM! Cuéntanos desde dónde nos escuchas. ¡La radio ahora la hacemos juntos! ✨',
+    locutor:'RockYass', locMsg:'¡Bienvenidos! Estamos EN VIVO con la mejor música. ¿Desde dónde nos escuchan esta noche? 🔥',
+    qs:{
+      ubicacion:'📍 Venezuela', director:'', alias:'',
+      intro:'¡Bienvenido a <strong style="color:var(--rock)">Gracitana 94.3 FM</strong> — tu radio en línea! Una emisora comprometida con ofrecerte la mejor experiencia auditiva, con música variada y entretenimiento de calidad.',
+      body:'Nuestra programación incluye los mejores géneros: tropical, salsa, baladas, merengue y más. Transmitimos con pasión las 24 horas para oyentes en todo el mundo.<br><br>Nuestros locutores se encargan de que cada momento en sintonía sea especial, con dedicatorias, noticias y la mejor selección musical.<br><br>¡Gracias por ser parte de la familia de Gracitana FM! Comparte la señal con tus amigos y ayúdanos a crecer.',
+      closing:'¡Gracitana 94.3 FM — tu mejor opción de radio por internet!'
+    },
+    multimedia:[]
+  },
+  rayo3o01kxbuv: {
+    url:    'https://stream.zeno.fm/rayo3o01kxbuv',
+    name:   'Tropical Stereo 101.7',
+    freq:   '101.7 MHz',
+    accent: 'var(--cyan)', acBg:'rgba(0,229,255,.12)', acBdr:'rgba(0,229,255,.3)',
+    logo:   'https://zeno.fm/_ipx/_/https://images.zeno.fm/RzYuT60-dVdqKDIO3ZvNHLuWIJyQCtX-QKEzBbBgkOQ/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvOGUxYTlmNTUtOTc4Mi00NTZkLTlmN2ItNmQxMDJlYmI0NTcyL2ltYWdlLz91PTE3MTEwNTI1OTIwMDA.webp',
+    banner: 'https://zeno.fm/_ipx/_/https://images.zeno.fm/etUw1OfjVzT0JCbgKN5mKTrvKYQCMJPY11hbkZkUiDw/rs:fill:2048:512/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvOGUxYTlmNTUtOTc4Mi00NTZkLTlmN2ItNmQxMDJlYmI0NTcyL21pY3Jvc2l0ZS9iYWNrZ3JvdW5kX2ltYWdlLz91PTE3MTEwNTI1OTIwMDA.webp',
+    welcome:'🌴 ¡Bienvenido a Tropical Stereo 101.7! Tu mejor opción de radio. Cuéntanos desde dónde nos escuchas. ¡Disfruta la mejor música tropical! 🎶',
+    locutor:'El Tigre', locMsg:'¡Saludos desde la Isla de Margarita, Venezuela! Tropical Stereo en vivo para todo el mundo. ¡Llamen y dediquen su canción! 🇻🇪🎵',
+    qs:{
+      ubicacion:'📍 Isla de Margarita · Venezuela 🇻🇪', director:'Geovanni Rojas', alias:'"El Tigre"',
+      intro:'¡Bienvenido a <strong style="color:var(--cyan)">Tropical Stereo 101.3 FM</strong> — ¡Tu mejor opción de radio! Nos enorgullece ofrecer una experiencia auditiva única para nuestros oyentes.',
+      body:'Con una amplia gama de géneros musicales que van desde <strong style="color:var(--yass)">baladas hasta salsa, boleros y más</strong>, nos esforzamos por satisfacer todos los gustos y preferencias.<br><br>Nuestros locutores expertos y apasionados no solo comparten la mejor selección de canciones, sino que también ofrecen entrevistas emocionantes y contenido informativo para enriquecer tu experiencia.<br><br>En Tropical Stereo nos comprometemos a mantenernos conectados con nuestra comunidad. Organizamos eventos locales y colaboramos con organizaciones benéficas.',
+      closing:'¡Sintoniza 101.3 FM · Isla de Margarita · Venezuela 🇻🇪!'
+    },
+    multimedia:[]
+  }
+};
+var curId='lnegwl9ilbuuv';
+
+// ── Reloj — actualiza cada segundo ──
+function tick(){
+  var h=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+  var el=document.getElementById('clockEl');
+  if(el) el.textContent=h;
+}
+tick(); setInterval(tick,1000);
+
+// ── Ciudad por IP ──
+fetch('https://ipapi.co/json/').then(function(r){return r.json();})
+  .then(function(d){
+    var c=(d.city||d.region||d.country_name||'');
+    var cc=(d.country_code||'');
+    var el=document.getElementById('cityEl');
+    if(el&&c) el.textContent='📍 '+c+(cc?', '+cc:'');
+  }).catch(function(){});
+
+// ══════════════════════════════════════
+//  AUDIO
+// ══════════════════════════════════════
+var aud=document.getElementById('aud');
+var audSrc=document.getElementById('aud-src');
+var playing=false;
+
+function setUI(state){
+  var btn=document.getElementById('playBtn');
+  var bars=document.querySelectorAll('.vb');
+  if(state==='playing'){
+    btn.innerHTML='⏸'; btn.classList.remove('paused-state'); btn.classList.add('playing');
+    bars.forEach(function(b){b.classList.remove('paused');});
+    playing=true;
+  } else if(state==='loading'){
+    btn.innerHTML='⏳'; btn.classList.remove('paused-state');
+  } else if(state==='error'){
+    btn.innerHTML='⚠'; btn.classList.add('paused-state'); btn.classList.remove('playing');
+    bars.forEach(function(b){b.classList.add('paused');});
+    playing=false;
+    document.getElementById('plrTrack').textContent='⚠ Error — intenta de nuevo';
+  } else {
+    btn.innerHTML='▶'; btn.classList.add('paused-state'); btn.classList.remove('playing');
+    bars.forEach(function(b){b.classList.add('paused');});
+    playing=false;
+  }
+}
+
+function doPlay(url){
+  setUI('loading');
+  audSrc.src=url; aud.load();
+  aud.play().catch(function(e){console.warn('play():',e.name); setUI('paused');});
+}
+
+function togglePlay(){
+  if(playing){aud.pause();}
+  else{playing=true; doPlay(ST[curId].url);}
+}
+
+aud.addEventListener('playing',function(){setUI('playing');});
+aud.addEventListener('pause',  function(){setUI('paused');});
+aud.addEventListener('ended',  function(){setUI('paused');});
+aud.addEventListener('waiting',function(){if(playing) document.getElementById('playBtn').innerHTML='⏳';});
+aud.addEventListener('stalled',function(){if(playing) document.getElementById('playBtn').innerHTML='⏳';});
+aud.addEventListener('canplay',function(){if(playing&&aud.paused) aud.play();});
+aud.addEventListener('error',  function(){setUI('error');});
+
+function setVol(v){
+  aud.volume=Math.round(v)/100;
+  var sl=document.getElementById('volSl');
+  if(sl) sl.style.background='linear-gradient(to right,var(--rock) '+v+'%,var(--bhi) '+v+'%)';
+}
+setVol(80);
+
+// ══════════════════════════════════════
+//  SELECCIONAR EMISORA
+// ══════════════════════════════════════
+function pickSt(card,id){
+  if(!ST[id]) return;
+  document.querySelectorAll('.sc').forEach(function(c){c.classList.remove('ast');});
+  card.classList.add('ast');
+  curId=id;
+  var st=ST[id];
+  // Actualizar reproductor
+  document.getElementById('plrImg').src   = st.logo;
+  document.getElementById('plrName').textContent = st.name;
+  document.getElementById('plrFreq').textContent = st.freq+' · MPEG/AAC';
+  document.getElementById('plrTrack').textContent= '⏳ Conectando...';
+  // Avatar en banner
+  document.getElementById('avatarImg').src = st.logo;
+  document.getElementById('bannerAvatar').style.borderColor = st.accent;
+  // Chat
+  document.getElementById('chatLogo').src = st.logo;
+  document.getElementById('chatStn').textContent = st.name;
+  // Banner fade
+  var bimg=document.getElementById('mainBanner');
+  bimg.style.opacity='0';
+  setTimeout(function(){bimg.src=st.banner; bimg.onload=function(){bimg.style.opacity='1';};},300);
+  // Paneles dinámicos
+  renderQS(id); renderMM(id); resetChat(id);
+  // ── Ir al tab Radio y hacer scroll al top ──
+  var radioTab=document.querySelector('.tab-btn[onclick*="\'radio\'"]');
+  if(radioTab) goTab('radio',radioTab);
+  var radioNav=document.getElementById('nb-radio');
+  if(radioNav){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    radioNav.classList.add('active');
+  }
+  var pscroll=document.querySelector('#panel-radio .pscroll');
+  if(pscroll) pscroll.scrollTop=0;
+  // Audio
+  playing=false; aud.pause();
+  playing=true;  doPlay(st.url);
+}
+
+// ══════════════════════════════════════
+//  ZENO API
+// ══════════════════════════════════════
+function fetchL(mountId,tagId){
+  fetch('https://api.zeno.fm/mounts/uuid/'+mountId+'/status',{cache:'no-cache'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var c=d.listeners_current!==undefined?d.listeners_current:(d.current||'--');
+      var el=document.getElementById(tagId); if(el) el.textContent=c+' oyentes';
+      if(tagId==='ltagG'){var co=document.getElementById('chatOnline'); if(co) co.textContent=Math.max(1,Math.floor(Number(c)*0.3||1));}
+    }).catch(function(){});
+  if(mountId===curId||mountId===ST[curId].url.split('/').pop()){
+    fetch('https://api.zeno.fm/mounts/uuid/'+mountId+'/nowplaying',{cache:'no-cache'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var tr=d.now_playing&&d.now_playing.song?(d.now_playing.song.artist+' — '+d.now_playing.song.title):(d.title||null);
+        if(tr){var el=document.getElementById('plrTrack'); if(el) el.textContent='🎵 '+tr;}
+      }).catch(function(){});
+  }
+}
+fetchL('lnegwl9ilbuuv','ltagG'); fetchL('rayo3o01kxbuv','ltagT');
+setInterval(function(){fetchL('lnegwl9ilbuuv','ltagG'); fetchL('rayo3o01kxbuv','ltagT');},20000);
+
+// ══════════════════════════════════════
+//  QUIÉNES SOMOS
+// ══════════════════════════════════════
+function renderQS(id){
+  var panel=document.getElementById('qsContent'); if(!panel) return;
+  var st=ST[id]; if(!st) return;
+  var qs=st.qs;
+  var dir=qs.director?('<div class="dir-block">'
+    +'<div style="font-family:var(--FM);font-size:9px;color:var(--rock);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;">🎙 Director</div>'
+    +'<div style="font-family:var(--FT);font-size:13px;color:var(--txt);">'+qs.director+'</div>'
+    +'<div style="font-family:var(--FM);font-size:10px;color:var(--rock);margin-top:2px;">'+qs.alias+'</div>'
+    +'</div>'):'';
+  panel.innerHTML=
+    '<div style="margin:10px 12px 0;border-radius:9px;overflow:hidden;height:90px;position:relative;">'
+    +'<img src="'+st.banner+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">'
+    +'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent,rgba(7,7,15,.7));"></div>'
+    +'</div>'
+    +'<div style="display:flex;align-items:center;gap:10px;margin:10px 12px 0;">'
+    +'<div style="width:50px;height:50px;border-radius:50%;border:2px solid '+st.accent+';overflow:hidden;flex-shrink:0;">'
+    +'<img src="'+st.logo+'" style="width:100%;height:100%;object-fit:cover;"></div>'
+    +'<div>'
+    +'<div style="font-family:var(--FT);font-size:14px;color:'+st.accent+';letter-spacing:1px;">'+st.name+'</div>'
+    +'<div style="font-family:var(--FM);font-size:8px;color:var(--tdim);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;">'+qs.ubicacion+'</div>'
+    +'<span style="display:inline-block;margin-top:4px;background:'+st.acBg+';border:1px solid '+st.acBdr+';color:'+st.accent+';font-family:var(--FM);font-size:8px;letter-spacing:1.5px;padding:2px 7px;border-radius:8px;text-transform:uppercase;">En Línea</span>'
+    +'</div></div>'
+    +'<div style="margin:9px 12px 0;border-top:1px solid var(--bhi);"></div>'
+    +'<div class="info-card">'
+    +'<div style="font-family:var(--FT);font-size:11px;color:'+st.accent+';letter-spacing:2px;text-transform:uppercase;margin-bottom:11px;">🌴 Quiénes Somos</div>'
+    +'<p style="font-size:12px;color:var(--txt);line-height:1.75;margin-bottom:9px;">'+qs.intro+'</p>'
+    +'<p style="font-size:12px;color:var(--txt);line-height:1.75;margin-bottom:9px;">'+qs.body+'</p>'
+    +dir
+    +'<p style="font-size:12px;color:var(--txt);line-height:1.75;margin-bottom:9px;">Desde hoy y hasta que Dios nos lo permita, estaremos aquí para hacer de cada momento una experiencia musical inolvidable.</p>'
+    +'<div style="text-align:center;padding-top:9px;border-top:1px solid var(--bhi);">'
+    +'<div style="font-family:var(--FT);font-size:11px;color:var(--yass);letter-spacing:2px;">¡Gracias por ser parte de la familia!</div>'
+    +'<div style="font-family:var(--FM);font-size:8px;color:var(--tdim);margin-top:4px;letter-spacing:1px;">'+qs.closing+'</div>'
+    +'</div></div>'
+    +'<div style="margin:0 12px 9px;">'
+    +'<button onclick="togglePlay()" style="width:100%;padding:11px;background:'+st.acBg+';border:1.5px solid '+st.accent+';border-radius:10px;font-family:var(--FT);font-size:12px;color:'+st.accent+';letter-spacing:2px;cursor:pointer;">📻 ESCUCHAR '+st.name.toUpperCase()+'</button>'
+    +'</div><div class="gsec"></div>';
+}
+
+// ══════════════════════════════════════
+//  MULTIMEDIA
+// ══════════════════════════════════════
+function renderMM(id){
+  var panel=document.getElementById('mmContent'); if(!panel) return;
+  var st=ST[id]; if(!st) return;
+  if(!st.multimedia||st.multimedia.length===0){
+    panel.innerHTML=
+      '<div style="display:flex;align-items:center;gap:10px;margin:10px 12px 0;">'
+      +'<div class="slo" style="width:42px;height:42px;border-radius:9px;flex-shrink:0;"><img src="'+st.logo+'" style="width:100%;height:100%;object-fit:cover;"></div>'
+      +'<div><div style="font-family:var(--FT);font-size:13px;color:'+st.accent+';">'+st.name+'</div>'
+      +'<div style="font-family:var(--FM);font-size:8px;color:var(--tdim);letter-spacing:1px;margin-top:2px;">🎬 Sección Multimedia</div>'
+      +'</div></div>'
+      +'<div class="mm-empty">'
+      +'<div class="mm-empty-icon">🎬</div>'
+      +'<div class="mm-empty-ttl">Sin contenido aún</div>'
+      +'<div class="mm-empty-sub">Agregar info para tu radio.<br>Videos, podcasts y transmisiones<br>estarán disponibles aquí.</div>'
+      +'</div>';
+    return;
+  }
+  var html='<div class="info-card"><div style="font-family:var(--FT);font-size:11px;color:'+st.accent+';letter-spacing:2px;text-transform:uppercase;margin-bottom:11px;">🎬 Multimedia</div>';
+  st.multimedia.forEach(function(item){
+    html+='<a href="'+item.url+'" target="_blank" style="display:block;padding:9px;background:var(--bg2);border:1px solid var(--bhi);border-radius:8px;margin-bottom:7px;text-decoration:none;">'
+      +'<div style="font-family:var(--FU);font-weight:700;font-size:12px;color:var(--txt);">'+item.title+'</div>'
+      +'<div style="font-family:var(--FM);font-size:8px;color:var(--tdim);margin-top:2px;">'+item.type+'</div>'
+      +'</a>';
+  });
+  html+='</div>';
+  panel.innerHTML=html;
+}
+
+// ══════════════════════════════════════
+//  CHAT
+// ══════════════════════════════════════
+var chatUsers=[
+  {n:'CarlosVzla',c:'#9B5CF6'},{n:'MaríaF',c:'#00E5FF'},{n:'JuanPR',c:'#FFD600'},
+  {n:'IsabelC',c:'#00FF9D'},{n:'MiguelA',c:'#FF9500'},{n:'LuzMarina',c:'#FF3D5A'},
+  {n:'RodrigoMX',c:'#9B5CF6'},{n:'Valentina_CO',c:'#00E5FF'},{n:'PedroRD',c:'#FFD600'},
+  {n:'AnaLisboa',c:'#00FF9D'},{n:'DavidMiami',c:'#FF9500'},{n:'SofiaArg',c:'#FF3D5A'},
+  {n:'Mike_US',c:'#9B5CF6'},{n:'Jenny_CL',c:'#00E5FF'},
+];
+var posM=[
+  '¡Qué buena programación! 🔥','Me encanta esta radio, desde Caracas saludos 🇻🇪',
+  'La mejor música en internet 🎵','Greetings from NYC! Love this station 🗽',
+  'Llevo 3 horas escuchando, no la apago 😄','Pidan "Vivir mi Vida" de Marc Anthony 🎶',
+  '¡Saludos al locutor, está genial hoy!','Desde Bogotá conectados 🇨🇴❤️',
+  'La señal impecable hoy 👌','Esta es mi radio favorita en todo internet',
+  'Hello from Spain! Great vibes 🇪🇸','¡Que suene la salsa! 💃🕺',
+  'Saludos a toda la familia que nos escucha','¡Excelente selección musical! ☀️',
+  'Me alegra el día cada vez que los pongo 😊',
+];
+var negM=[
+  'Oye a veces se corta el audio 😕',
+  'Se escucha un poco bajo el volumen, ¿será el stream?',
+  'A veces se pega la señal, luego vuelve bien',
+  'Quisiera que pusieran más baladas 🎶',
+  'Sometimes the stream drops for a second',
+];
+var chatIdx=0, chatTimer=null;
+
+function nowHM(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});}
+
+function resetChat(id){
+  var st=ST[id]; if(!st) return;
+  if(chatTimer) clearTimeout(chatTimer);
+  var msgs=document.getElementById('chatMsgs');
+  msgs.innerHTML='';
+  var w=document.createElement('div'); w.className='welcome-msg'; w.textContent=st.welcome;
+  msgs.appendChild(w);
+  var init=st.locutor.substring(0,2).toUpperCase();
+  var el=document.createElement('div'); el.className='cmsg';
+  el.innerHTML='<div class="mav l">'+init+'</div>'
+    +'<div class="mbody">'
+    +'<div class="mhdr"><span class="mname" style="color:var(--rock)">'+st.locutor+'</span>'
+    +'<span class="mbadge">🎙 Locutor</span><span class="mtime">'+nowHM()+'</span></div>'
+    +'<div class="mtext">'+st.locMsg+'</div></div>';
+  msgs.appendChild(el);
+  msgs.scrollTop=msgs.scrollHeight;
+  chatIdx=0; scheduleMsg();
+}
+
+function scheduleMsg(){
+  chatTimer=setTimeout(addAutoMsg, 9000+Math.random()*13000);
+}
+
+function addAutoMsg(){
+  var msgs=document.getElementById('chatMsgs'); if(!msgs) return;
+  var ui=chatIdx%chatUsers.length; var u=chatUsers[ui];
+  var pool=Math.random()<0.8?posM:negM;
+  var mi=Math.floor(Math.random()*pool.length);
+  var el=document.createElement('div'); el.className='cmsg';
+  var init=u.n.substring(0,2).toUpperCase();
+  el.innerHTML='<div class="mav" style="background:'+u.c+'18;border:1.5px solid '+u.c+';color:'+u.c+'">'+init+'</div>'
+    +'<div class="mbody"><div class="mhdr"><span class="mname" style="color:'+u.c+'">'+u.n+'</span>'
+    +'<span class="mtime">'+nowHM()+'</span></div>'
+    +'<div class="mtext">'+pool[mi]+'</div></div>';
+  msgs.appendChild(el);
+  msgs.scrollTop=msgs.scrollHeight;
+  chatIdx++; scheduleMsg();
+}
+
+function sendMsg(){
+  var inp=document.getElementById('chatI');
+  var txt=inp.value.trim(); if(!txt) return;
+  var msgs=document.getElementById('chatMsgs');
+  var el=document.createElement('div'); el.className='cmsg'; el.style.flexDirection='row-reverse';
+  el.innerHTML='<div class="mav" style="background:rgba(0,229,255,.1);border:1.5px solid var(--cyan);color:var(--cyan)">Yo</div>'
+    +'<div class="mbody" style="text-align:right">'
+    +'<div class="mhdr" style="justify-content:flex-end">'
+    +'<span class="mtime">'+nowHM()+'</span><span class="mname" style="color:var(--cyan)">Tú</span></div>'
+    +'<div class="mtext my" style="float:right;clear:both;">'+txt+'</div></div>';
+  msgs.appendChild(el); inp.value=''; msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ══════════════════════════════════════
+//  BÚSQUEDA
+// ══════════════════════════════════════
+function filterSt(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('.sc').forEach(function(c){
+    var t=(c.querySelector('.sttl')||{}).textContent||'';
+    var g=(c.querySelector('.sgen')||{}).textContent||'';
+    c.style.display=(t.toLowerCase().includes(q)||g.toLowerCase().includes(q))?'':'none';
+  });
+}
+
+// ══════════════════════════════════════
+//  NAVEGACIÓN
+// ══════════════════════════════════════
+function goTab(tab,btn){
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  btn.classList.add('active');
+  var panel=document.getElementById('panel-'+tab);
+  if(panel) panel.classList.add('active');
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+  var nb=document.getElementById('nb-'+tab);
+  if(nb) nb.classList.add('active');
+}
+
+function goNav(tab,btn){
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  if(tab==='perfil'){
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+    renderPerfil(); return;
+  }
+  var tb=document.querySelector('.tab-btn[onclick*="\''+tab+'\'"]');
+  if(tb) goTab(tab,tb);
+  else{
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+    var p=document.getElementById('panel-'+tab); if(p) p.classList.add('active');
+  }
+}
+
+function renderPerfil(){
+  var old=document.getElementById('panel-perfil'); if(old) old.remove();
+  var p=document.createElement('div');
+  p.id='panel-perfil'; p.className='panel active'; p.style.flexDirection='column';
+  var st=ST[curId];
+  p.innerHTML='<div class="pscroll">'
+    +'<div class="info-card" style="margin:10px 12px;text-align:center;">'
+    +'<div style="width:60px;height:60px;border-radius:50%;border:2px solid var(--rock);overflow:hidden;margin:0 auto 9px;">'
+    +'<img src="'+st.logo+'" style="width:100%;height:100%;object-fit:cover;"></div>'
+    +'<div style="font-family:var(--FT);font-size:15px;color:var(--txt);letter-spacing:2px;">RockYass</div>'
+    +'<div style="font-family:var(--FM);font-size:8px;color:var(--rock);letter-spacing:3px;text-transform:uppercase;margin-top:4px;margin-bottom:12px;">🎙 Locutor · Diseñador</div>'
+    +'<div style="display:flex;justify-content:center;gap:22px;padding-top:11px;border-top:1px solid var(--bhi);">'
+    +'<div><div style="font-family:var(--FM);font-size:15px;color:var(--yass)">2</div><div style="font-family:var(--FM);font-size:7px;color:var(--tdim);letter-spacing:2px;text-transform:uppercase;margin-top:2px;">Radios</div></div>'
+    +'<div><div style="font-family:var(--FM);font-size:15px;color:var(--yass)">2.1K</div><div style="font-family:var(--FM);font-size:7px;color:var(--tdim);letter-spacing:2px;text-transform:uppercase;margin-top:2px;">Seguidos</div></div>'
+    +'<div><div style="font-family:var(--FM);font-size:15px;color:var(--yass)">847</div><div style="font-family:var(--FM);font-size:7px;color:var(--tdim);letter-spacing:2px;text-transform:uppercase;margin-top:2px;">Mensajes</div></div>'
+    +'</div></div>'
+    +'<div class="sec-hdr"><span class="sec-ttl">Mi Cuenta</span></div>'
+    +'<div class="sc" style="margin:4px 12px;cursor:default;"><div style="font-size:16px;margin-right:2px;">📡</div><div class="smeta"><div class="sttl">Mis Emisoras</div><div class="sgen">2 activas</div></div><span style="background:rgba(0,255,157,.15);border:1px solid rgba(0,255,157,.3);color:var(--green);font-family:var(--FM);font-size:8px;padding:2px 7px;border-radius:8px;">activas</span></div>'
+    +'<div class="sc" style="margin:4px 12px;cursor:default;"><div style="font-size:16px;margin-right:2px;">💳</div><div class="smeta"><div class="sttl">Suscripción</div><div class="sgen">$1 USD/mes · Activa</div></div><span style="background:rgba(0,255,157,.15);border:1px solid rgba(0,255,157,.3);color:var(--green);font-family:var(--FM);font-size:8px;padding:2px 7px;border-radius:8px;">✓ al día</span></div>'
+    +'<div class="sc" style="margin:4px 12px;cursor:default;"><div style="font-size:16px;margin-right:2px;">⭐</div><div class="smeta"><div class="sttl">Favoritas</div><div class="sgen">14 guardadas</div></div><span style="color:var(--tdim)">›</span></div>'
+    +'<div class="sc" style="margin:4px 12px;cursor:default;"><div style="font-size:16px;margin-right:2px;">⚙️</div><div class="smeta"><div class="sttl">Configuración</div><div class="sgen">Cuenta y privacidad</div></div><span style="color:var(--tdim)">›</span></div>'
+    +'<div class="gsec"></div></div>';
+  document.querySelector('.panels').appendChild(p);
+}
+
+// ── INIT ──
+window.addEventListener('load',function(){
+  renderQS('lnegwl9ilbuuv');
+  renderMM('lnegwl9ilbuuv');
+  resetChat('lnegwl9ilbuuv');
+});
+</script>
+</body>
+</html>
